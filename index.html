@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>行业知识决策引擎 · 200个真实案例</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- ── TOP NAV ── -->
+<nav class="topnav">
+  <span class="topnav-logo">决策引擎</span>
+  <span class="topnav-sep">|</span>
+  <a href="index.html" class="active">200个案例</a>
+  <a href="conflicts.html">冲突矩阵</a>
+</nav>
+<!-- ── HERO ── -->
+<header class="hero">
+  <div class="hero-inner">
+    <div class="hero-badge">Decision Engine v1.0</div>
+    <h1>行业知识决策引擎</h1>
+    <p class="hero-sub">200 个真实行业案例 · 把大量真假难辨的建议转化为可量化、可比较、可追溯的决策系统</p>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-n" id="totalCount">200</span><span class="stat-l">个案例</span></div>
+      <div class="stat"><span class="stat-n" id="catCount">10</span><span class="stat-l">个类别</span></div>
+      <div class="stat"><span class="stat-n">8</span><span class="stat-l">个评估维度</span></div>
+    </div>
+  </div>
+</header>
+
+<!-- ── FILTER BAR ── -->
+<div class="filter-bar" id="filterBar">
+  <div class="filter-inner">
+    <input class="search-input" id="searchInput" type="text" placeholder="🔍 搜索案例、标签、痛点…">
+    <div class="filter-group" id="catFilters">
+      <button class="filter-btn active" data-cat="all">全部</button>
+    </div>
+    <div class="filter-group">
+      <button class="filter-btn risk-btn active" data-risk="all">所有风险</button>
+      <button class="filter-btn risk-btn" data-risk="low">低风险</button>
+      <button class="filter-btn risk-btn" data-risk="medium">中风险</button>
+      <button class="filter-btn risk-btn" data-risk="high">高风险</button>
+    </div>
+    <span class="result-count" id="resultCount">200 个结果</span>
+  </div>
+</div>
+
+<!-- ── GRID ── -->
+<main class="grid-container">
+  <div class="cases-grid" id="casesGrid"></div>
+  <div class="empty-state" id="emptyState" style="display:none">
+    <div class="empty-icon">🔍</div>
+    <p>没有找到匹配的案例</p>
+    <button onclick="resetFilters()">重置筛选</button>
+  </div>
+</main>
+
+<!-- ── MODAL ── -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+  <div class="modal" id="modal" onclick="event.stopPropagation()">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-header">
+      <div class="modal-meta">
+        <span class="modal-id" id="mId"></span>
+        <span class="modal-cat" id="mCat"></span>
+        <span class="modal-risk" id="mRisk"></span>
+      </div>
+      <h2 id="mTitle"></h2>
+      <div class="modal-tags" id="mTags"></div>
+    </div>
+    <div class="modal-body">
+      <section>
+        <h3>🎯 深层痛点</h3>
+        <p id="mPain"></p>
+      </section>
+      <section>
+        <h3>⚙️ 解决方案系统</h3>
+        <p id="mSolution"></p>
+      </section>
+      <section class="radar-section">
+        <h3>📡 多维评分雷达</h3>
+        <div class="radar-wrap">
+          <div id="mRadar"></div>
+          <div class="radar-legend">
+            <div class="rl-item"><span class="rl-dot" style="background:#6366f1"></span>当前案例</div>
+          </div>
+        </div>
+      </section>
+      <section>
+        <h3>📊 关键评估维度</h3>
+        <div class="dims-list" id="mDims"></div>
+      </section>
+      <section>
+        <h3>🚨 高风险警示</h3>
+        <ul class="red-flags" id="mRedFlags"></ul>
+      </section>
+      <section class="verdict-section">
+        <h3>💡 核心结论</h3>
+        <blockquote id="mVerdict"></blockquote>
+      </section>
+    </div>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<footer class="footer">
+  <p>基于「行业知识决策引擎」框架 · 把建议转化为可量化判断系统</p>
+  <p class="footer-sub">凡是用户面对大量建议却无法判断真假、适用性、风险、优先级和组合关系的领域，都可以做成决策引擎</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="data2.js"></script>
+<script src="scores.js"></script>
+<script src="scores2.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

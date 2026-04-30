@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>冲突矩阵 · 行业知识决策引擎</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* ── PAGE NAV ── */
+.topnav{display:flex;align-items:center;gap:16px;padding:14px 24px;border-bottom:1px solid var(--border);background:var(--surface);}
+.topnav a{color:var(--text-muted);text-decoration:none;font-size:14px;transition:color .15s;}
+.topnav a:hover,.topnav a.active{color:var(--text);}
+.topnav-logo{font-weight:800;color:var(--text);font-size:15px;margin-right:8px;}
+.topnav-sep{color:var(--border);}
+
+/* ── CONFLICT PAGE ── */
+.conflict-hero{padding:48px 24px 32px;text-align:center;border-bottom:1px solid var(--border);}
+.conflict-hero h1{font-size:clamp(1.6rem,4vw,2.5rem);font-weight:800;background:linear-gradient(135deg,#e8e8f0,#f97316);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px;}
+.conflict-hero p{color:var(--text-muted);font-size:1rem;max-width:600px;margin:0 auto 24px;}
+.conflict-stats{display:flex;gap:32px;justify-content:center;flex-wrap:wrap;}
+.cs{text-align:center;}
+.cs-n{display:block;font-size:1.6rem;font-weight:800;}
+.cs-l{font-size:.8rem;color:var(--text-muted);}
+
+/* ── LEGEND ── */
+.legend{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;padding:16px 24px;max-width:1000px;margin:0 auto;}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text-muted);}
+.legend-dot{width:12px;height:12px;border-radius:3px;flex-shrink:0;}
+
+/* ── FILTER STRIP ── */
+.cf-filter{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;padding:12px 24px;border-bottom:1px solid var(--border);}
+.cf-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text-muted);padding:6px 14px;border-radius:8px;font-size:13px;cursor:pointer;transition:all .15s;}
+.cf-btn:hover{border-color:var(--accent);color:var(--text);}
+.cf-btn.active{background:var(--accent);border-color:var(--accent);color:#fff;}
+
+/* ── CONFLICT GRID ── */
+.cf-container{max-width:1100px;margin:0 auto;padding:32px 24px 64px;}
+.cf-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;}
+.cf-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;transition:transform .15s,box-shadow .15s;position:relative;overflow:hidden;}
+.cf-card:hover{transform:translateY(-2px);box-shadow:var(--shadow);}
+.cf-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;}
+.cf-card[data-sev="danger"]::before{background:var(--high);}
+.cf-card[data-sev="cancel"]::before{background:#f97316;}
+.cf-card[data-sev="waste"]::before{background:#eab308;}
+.cf-card[data-sev="conflict"]::before{background:var(--accent);}
+
+.cf-badge{display:inline-block;font-size:11px;font-weight:700;padding:3px 10px;border-radius:99px;margin-bottom:12px;}
+.cf-items{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+.cf-item{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:13px;font-weight:600;padding:5px 10px;border-radius:8px;flex:1;min-width:100px;text-align:center;}
+.cf-plus{color:var(--text-muted);font-size:16px;font-weight:300;flex-shrink:0;}
+.cf-label{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px;}
+.cf-desc{font-size:13px;color:var(--text-muted);line-height:1.6;margin-bottom:10px;}
+.cf-action{font-size:12px;color:#a5b4fc;background:rgba(99,102,241,.1);border:1px solid rgba(99,102,241,.2);padding:6px 10px;border-radius:6px;}
+.cf-action::before{content:"✅ ";}
+.cf-cat{position:absolute;top:16px;right:16px;font-size:11px;color:var(--text-muted);background:var(--surface2);padding:2px 8px;border-radius:4px;}
+
+.cf-empty{text-align:center;padding:60px 24px;color:var(--text-muted);}
+
+/* ── MATRIX TABLE ── */
+.matrix-section{max-width:1100px;margin:0 auto;padding:0 24px 64px;}
+.matrix-section h2{font-size:1.2rem;font-weight:700;margin-bottom:20px;color:var(--text-muted);}
+.matrix-wrap{overflow-x:auto;}
+.matrix-table{width:100%;border-collapse:collapse;font-size:12px;min-width:600px;}
+.matrix-table th{text-align:left;padding:8px 12px;background:var(--surface2);color:var(--text-muted);font-weight:600;border-bottom:1px solid var(--border);}
+.matrix-table td{padding:8px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+.matrix-table tr:hover td{background:var(--surface2);}
+.sev-pill{font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="topnav">
+  <span class="topnav-logo">决策引擎</span>
+  <span class="topnav-sep">|</span>
+  <a href="index.html">200个案例</a>
+  <a href="conflicts.html" class="active">冲突矩阵</a>
+</nav>
+
+<!-- HERO -->
+<div class="conflict-hero">
+  <h1>冲突矩阵</h1>
+  <p>大多数内容产品只说「这个好、那个也好」。真正有价值的是告诉你：<strong>哪些东西不能一起用？哪些组合会适得其反？</strong></p>
+  <div class="conflict-stats">
+    <div class="cs"><span class="cs-n" id="totalConflicts">40</span><span class="cs-l">冲突对</span></div>
+    <div class="cs"><span class="cs-n" style="color:#ef4444" id="dangerCount">0</span><span class="cs-l">危险组合</span></div>
+    <div class="cs"><span class="cs-n" style="color:#f97316" id="cancelCount">0</span><span class="cs-l">效果抵消</span></div>
+    <div class="cs"><span class="cs-n" style="color:#eab308" id="wasteCount">0</span><span class="cs-l">资源浪费</span></div>
+    <div class="cs"><span class="cs-n" style="color:#6366f1" id="conflictCount">0</span><span class="cs-l">策略冲突</span></div>
+  </div>
+</div>
+
+<!-- LEGEND -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#ef4444"></div>危险组合 — 可能导致健康/财务损害</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f97316"></div>效果抵消 — 两者互相削弱</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#eab308"></div>资源浪费 — 成本远超收益</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#6366f1"></div>策略冲突 — 逻辑相互矛盾</div>
+</div>
+
+<!-- FILTER -->
+<div class="cf-filter" id="cfFilter">
+  <button class="cf-btn active" data-filter="all">全部</button>
+  <button class="cf-btn" data-filter="danger">⚠️ 危险</button>
+  <button class="cf-btn" data-filter="cancel">❌ 抵消</button>
+  <button class="cf-btn" data-filter="waste">💸 浪费</button>
+  <button class="cf-btn" data-filter="conflict">⚡ 冲突</button>
+  <button class="cf-btn" data-filter="健康">健康</button>
+  <button class="cf-btn" data-filter="金融">金融</button>
+  <button class="cf-btn" data-filter="职业">职业</button>
+  <button class="cf-btn" data-filter="商业">商业</button>
+  <button class="cf-btn" data-filter="消费">消费</button>
+  <button class="cf-btn" data-filter="法律">法律</button>
+</div>
+
+<!-- CARDS GRID -->
+<div class="cf-container">
+  <div class="cf-grid" id="cfGrid"></div>
+  <div class="cf-empty" id="cfEmpty" style="display:none">
+    <div style="font-size:2.5rem">🔍</div>
+    <p>没有匹配的冲突对</p>
+  </div>
+</div>
+
+<!-- COMPACT TABLE -->
+<div class="matrix-section">
+  <h2>紧凑视图 — 全部冲突对</h2>
+  <div class="matrix-wrap">
+    <table class="matrix-table" id="matrixTable">
+      <thead>
+        <tr>
+          <th>#</th>
+          <th>组合A</th>
+          <th>组合B</th>
+          <th>类别</th>
+          <th>类型</th>
+          <th>核心风险</th>
+          <th>处理建议</th>
+        </tr>
+      </thead>
+      <tbody id="matrixBody"></tbody>
+    </table>
+  </div>
+</div>
+
+<footer class="footer">
+  <p>冲突矩阵 · 行业知识决策引擎</p>
+  <a href="index.html" style="color:var(--accent);text-decoration:none;font-size:13px;">← 返回200个案例</a>
+</footer>
+
+<script src="conflicts-data.js"></script>
+<script>
+let activeFilter = 'all';
+
+function sevColor(s){ return SEVERITY_CONFIG[s].color; }
+function sevBg(s){ return SEVERITY_CONFIG[s].bg; }
+
+function renderCards(list) {
+  const grid = document.getElementById('cfGrid');
+  const empty = document.getElementById('cfEmpty');
+  if (!list.length) { grid.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  grid.innerHTML = list.map(c => {
+    const sc = SEVERITY_CONFIG[c.severity];
+    return `<div class="cf-card" data-sev="${c.severity}">
+      <span class="cf-cat">${c.cat}</span>
+      <span class="cf-badge" style="background:${sc.bg};color:${sc.color}">${sc.label}</span>
+      <div class="cf-items">
+        <div class="cf-item">${c.a}</div>
+        <span class="cf-plus">+</span>
+        <div class="cf-item">${c.b}</div>
+      </div>
+      <div class="cf-label" style="color:${sc.color}">${c.label}</div>
+      <p class="cf-desc">${c.desc}</p>
+      <div class="cf-action">${c.action}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderTable(list) {
+  const body = document.getElementById('matrixBody');
+  body.innerHTML = list.map(c => {
+    const sc = SEVERITY_CONFIG[c.severity];
+    return `<tr>
+      <td style="color:var(--text-muted)">${c.id}</td>
+      <td>${c.a}</td>
+      <td>${c.b}</td>
+      <td><span style="background:var(--surface2);color:var(--text-muted);padding:2px 6px;border-radius:4px;font-size:11px">${c.cat}</span></td>
+      <td><span class="sev-pill" style="background:${sc.bg};color:${sc.color}">${sc.label.replace(/^[^ ]+ /,'')}</span></td>
+      <td style="color:${sc.color};font-weight:600">${c.label}</td>
+      <td style="color:var(--text-muted);max-width:220px">${c.action}</td>
+    </tr>`;
+  }).join('');
+}
+
+function updateStats() {
+  document.getElementById('totalConflicts').textContent = CONFLICTS.length;
+  document.getElementById('dangerCount').textContent = CONFLICTS.filter(c=>c.severity==='danger').length;
+  document.getElementById('cancelCount').textContent = CONFLICTS.filter(c=>c.severity==='cancel').length;
+  document.getElementById('wasteCount').textContent = CONFLICTS.filter(c=>c.severity==='waste').length;
+  document.getElementById('conflictCount').textContent = CONFLICTS.filter(c=>c.severity==='conflict').length;
+}
+
+function applyFilter() {
+  let list = CONFLICTS;
+  if (activeFilter !== 'all') {
+    list = list.filter(c => c.severity === activeFilter || c.cat === activeFilter);
+  }
+  renderCards(list);
+  renderTable(list);
+}
+
+document.querySelectorAll('.cf-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeFilter = btn.dataset.filter;
+    document.querySelectorAll('.cf-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilter();
+  });
+});
+
+updateStats();
+applyFilter();
+</script>
+</body>
+</html>

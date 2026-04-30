@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>#026 AI工具选择与工作流 · 行业决策引擎</title>
+<meta name="description" content="工具太多且更新快；学了功能但无法成工作流；过度关注功能而非场景">
+<meta property="og:title" content="AI工具选择与工作流 · 行业决策引擎">
+<meta property="og:description" content="工具太多且更新快；学了功能但无法成工作流；过度关注功能而非场景">
+<link rel="canonical" href="026.html">
+<style>
+:root{--bg:#0f0f13;--surface:#17171f;--surface2:#1e1e28;--border:#2a2a38;--text:#e8e8f0;--text-muted:#888899;--accent:#6366f1;--radius:12px;}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans SC",sans-serif;line-height:1.6;}
+a{color:var(--accent);text-decoration:none;}
+/* topnav */
+.topnav{display:flex;align-items:center;gap:16px;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:200;}
+.topnav-logo{font-weight:800;color:var(--text);font-size:15px;}
+.topnav-sep{color:var(--border);}
+.topnav a{color:var(--text-muted);font-size:14px;padding:4px 10px;border-radius:6px;transition:all .15s;}
+.topnav a:hover{color:var(--text);background:var(--surface2);}
+/* case page */
+.case-page{max-width:1000px;margin:0 auto;padding:40px 24px 80px;}
+.case-breadcrumb{font-size:13px;color:var(--text-muted);margin-bottom:24px;}
+.case-breadcrumb a{color:var(--text-muted);}
+.case-header{margin-bottom:32px;padding-bottom:24px;border-bottom:1px solid var(--border);}
+.case-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px;}
+.meta-id{font-size:12px;color:var(--text-muted);font-weight:700;}
+.meta-cat{font-size:12px;background:var(--surface2);color:var(--text-muted);padding:2px 8px;border-radius:4px;}
+.meta-risk{font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;}
+.case-header h1{font-size:clamp(1.5rem,3vw,2.2rem);font-weight:800;margin-bottom:12px;}
+.case-tags{display:flex;gap:6px;flex-wrap:wrap;}
+.tag{font-size:11px;padding:2px 7px;background:rgba(99,102,241,.1);color:#a5b4fc;border-radius:4px;}
+/* layout */
+.case-layout{display:grid;grid-template-columns:1fr 280px;gap:32px;align-items:start;}
+@media(max-width:768px){.case-layout{grid-template-columns:1fr;}}
+.case-main section{margin-bottom:28px;}
+.case-main h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;}
+.case-main p{font-size:15px;color:var(--text);line-height:1.75;}
+.red-flags{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.red-flags li{font-size:13px;color:#fca5a5;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.2);padding:7px 12px 7px 28px;border-radius:8px;position:relative;}
+.red-flags li::before{content:'⚠';position:absolute;left:10px;}
+.verdict-block{border-left:3px solid var(--accent);padding:14px 18px;background:rgba(99,102,241,.08);border-radius:0 10px 10px 0;font-size:15px;font-style:italic;line-height:1.75;}
+/* sidebar */
+.case-sidebar{display:flex;flex-direction:column;gap:20px;}
+.sidebar-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;}
+.sidebar-card h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;}
+.radar-center{display:flex;justify-content:center;}
+/* dim bars */
+.dims-list{display:flex;flex-direction:column;gap:6px;}
+.dim-item-row{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);padding:6px 10px;border-radius:8px;}
+.dim-name{font-size:12px;color:var(--text);min-width:76px;flex-shrink:0;}
+.dim-bar{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.dim-bar-fill{height:100%;border-radius:2px;}
+.dim-score{font-size:11px;color:var(--text-muted);min-width:14px;text-align:right;}
+/* related */
+.related-section h3{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-muted);margin-bottom:10px;}
+.rel-grid{display:flex;flex-direction:column;gap:6px;}
+.rel-card{display:flex;align-items:center;gap:8px;background:var(--surface2);border:1px solid var(--border);padding:8px 10px;border-radius:8px;font-size:13px;color:var(--text);transition:border-color .15s;}
+.rel-card:hover{border-color:var(--accent);}
+.rel-id{color:var(--text-muted);font-size:11px;min-width:32px;}
+.rel-risk{font-size:8px;}
+.rel-title{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+/* navigation */
+.case-nav-bar{display:flex;gap:12px;justify-content:space-between;padding:20px 0 0;border-top:1px solid var(--border);margin-top:40px;}
+.nav-btn{background:var(--surface);border:1px solid var(--border);color:var(--text-muted);padding:8px 16px;border-radius:8px;font-size:13px;transition:all .15s;cursor:pointer;}
+.nav-btn:hover{border-color:var(--accent);color:var(--text);}
+::-webkit-scrollbar{width:6px;}::-webkit-scrollbar-track{background:var(--bg);}::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px;}
+</style>
+</head>
+<body>
+<nav class="topnav">
+  <span class="topnav-logo">决策引擎</span>
+  <span class="topnav-sep">|</span>
+  <a href="../index.html">200个案例</a>
+  <a href="../conflicts.html">冲突矩阵</a>
+</nav>
+<div class="case-page">
+  <div class="case-breadcrumb">
+    <a href="../index.html">← 返回列表</a> &nbsp;/&nbsp; 职业 &nbsp;/&nbsp; #026
+  </div>
+  <div class="case-header">
+    <div class="case-meta">
+      <span class="meta-id">#026</span>
+      <span class="meta-cat">职业</span>
+      <span class="meta-risk" style="background:rgba(34,197,94,.15);color:#22c55e">低风险</span>
+    </div>
+    <h1>AI工具选择与工作流</h1>
+    <div class="case-tags"><span class="tag">AI</span><span class="tag">工作流</span><span class="tag">效率</span></div>
+  </div>
+
+  <div class="case-layout">
+    <div class="case-main">
+      <section>
+        <h2>🎯 深层痛点</h2>
+        <p>工具太多且更新快；学了功能但无法成工作流；过度关注功能而非场景</p>
+      </section>
+      <section>
+        <h2>⚙️ 解决方案系统</h2>
+        <p>AI工具任务匹配矩阵：任务类型×工具能力×成本×学习曲线→推荐组合</p>
+      </section>
+      <section>
+        <h2>🚨 高风险警示</h2>
+        <ul class="red-flags"><li>订阅堆积（月费>收益）</li><li>敏感数据上传云端</li><li>无人工审核的自动化</li></ul>
+      </section>
+      <section>
+        <h2>💡 核心结论</h2>
+        <blockquote class="verdict-block">工具价值在于工作流整合，单工具订阅ROI通常很低</blockquote>
+      </section>
+      <div class="case-nav-bar">
+        <a class="nav-btn" href="025.html">← 上一个</a>
+        <a class="nav-btn" href="../index.html">返回列表</a>
+        <a class="nav-btn" href="027.html">下一个 →</a>
+      </div>
+    </div>
+    <div class="case-sidebar">
+      <div class="sidebar-card">
+        <h3>📡 多维评分雷达</h3>
+        <div class="radar-center"><svg viewBox="0 0 220 220" width="220" height="220" xmlns="http://www.w3.org/2000/svg"><polygon points="110.0,90.5 126.9,100.2 126.9,119.8 110.0,129.5 93.1,119.8 93.1,100.3" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="112" y="93.5" fill="rgba(255,255,255,.2)" font-size="7" font-family="sans-serif">2</text><polygon points="110.0,71.0 143.8,90.5 143.8,129.5 110.0,149.0 76.2,129.5 76.2,90.5" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="112" y="74.0" fill="rgba(255,255,255,.2)" font-size="7" font-family="sans-serif">5</text><polygon points="110.0,51.5 160.7,80.8 160.7,139.2 110.0,168.5 59.3,139.3 59.3,80.8" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="112" y="54.5" fill="rgba(255,255,255,.2)" font-size="7" font-family="sans-serif">8</text><polygon points="110.0,32.0 177.5,71.0 177.5,149.0 110.0,188.0 42.5,149.0 42.5,71.0" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="1"/><text x="112" y="35.0" fill="rgba(255,255,255,.2)" font-size="7" font-family="sans-serif">10</text><line x1="110" y1="110" x2="110.0" y2="32.0" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><line x1="110" y1="110" x2="177.5" y2="71.0" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><line x1="110" y1="110" x2="177.5" y2="149.0" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><line x1="110" y1="110" x2="110.0" y2="188.0" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><line x1="110" y1="110" x2="42.5" y2="149.0" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><line x1="110" y1="110" x2="42.5" y2="71.0" stroke="rgba(255,255,255,0.1)" stroke-width="1"/><polygon points="110.0,63.2 157.3,82.7 130.3,121.7 110.0,149.0 76.2,129.5 96.5,102.2" fill="rgba(99,102,241,0.22)" stroke="#6366f1" stroke-width="2" stroke-linejoin="round"/><circle cx="110.0" cy="63.2" r="3.5" fill="#a5b4fc"/><circle cx="157.3" cy="82.7" r="3.5" fill="#a5b4fc"/><circle cx="130.3" cy="121.7" r="3.5" fill="#a5b4fc"/><circle cx="110.0" cy="149.0" r="3.5" fill="#a5b4fc"/><circle cx="76.2" cy="129.5" r="3.5" fill="#a5b4fc"/><circle cx="96.5" cy="102.2" r="3.5" fill="#a5b4fc"/><text x="110.0" y="12.0" text-anchor="middle" dy="-0.3em" fill="#888899" font-size="9.5" font-family="sans-serif">证据强度</text><text x="194.9" y="61.0" text-anchor="start" dy="-0.3em" fill="#888899" font-size="9.5" font-family="sans-serif">效果幅度</text><text x="194.9" y="159.0" text-anchor="start" dy="1em" fill="#888899" font-size="9.5" font-family="sans-serif">风险等级</text><text x="110.0" y="208.0" text-anchor="middle" dy="1em" fill="#888899" font-size="9.5" font-family="sans-serif">成本压力</text><text x="25.1" y="159.0" text-anchor="end" dy="1em" fill="#888899" font-size="9.5" font-family="sans-serif">执行难度</text><text x="25.1" y="61.0" text-anchor="end" dy="-0.3em" fill="#888899" font-size="9.5" font-family="sans-serif">专业依赖度</text></svg></div>
+      </div>
+      <div class="sidebar-card">
+        <h3>📊 评估维度</h3>
+        <div class="dims-list"><div class="dim-item-row"><span class="dim-name">任务匹配度</span><div class="dim-bar"><div class="dim-bar-fill" style="width:60%;background:#f59e0b"></div></div><span class="dim-score">6</span></div>
+<div class="dim-item-row"><span class="dim-name">自动化潜力</span><div class="dim-bar"><div class="dim-bar-fill" style="width:70%;background:#22c55e"></div></div><span class="dim-score">7</span></div>
+<div class="dim-item-row"><span class="dim-name">学习成本</span><div class="dim-bar"><div class="dim-bar-fill" style="width:30%;background:#6366f1"></div></div><span class="dim-score">3</span></div>
+<div class="dim-item-row"><span class="dim-name">稳定性</span><div class="dim-bar"><div class="dim-bar-fill" style="width:50%;background:#f59e0b"></div></div><span class="dim-score">5</span></div>
+<div class="dim-item-row"><span class="dim-name">输出质量</span><div class="dim-bar"><div class="dim-bar-fill" style="width:50%;background:#f59e0b"></div></div><span class="dim-score">5</span></div>
+<div class="dim-item-row"><span class="dim-name">价格</span><div class="dim-bar"><div class="dim-bar-fill" style="width:20%;background:#6366f1"></div></div><span class="dim-score">2</span></div></div>
+      </div>
+      <div class="sidebar-card">
+        <div class="related-section"><h3>同类案例</h3><div class="rel-grid"><a class="rel-card" href="027.html">
+          <span class="rel-id">#027</span>
+          <span class="rel-risk" style="color:#ef4444">●</span>
+          <span class="rel-title">职业转型决策</span>
+        </a><a class="rel-card" href="028.html">
+          <span class="rel-id">#028</span>
+          <span class="rel-risk" style="color:#22c55e">●</span>
+          <span class="rel-title">编程学习路径</span>
+        </a><a class="rel-card" href="029.html">
+          <span class="rel-id">#029</span>
+          <span class="rel-risk" style="color:#22c55e">●</span>
+          <span class="rel-title">数据分析与商业分析</span>
+        </a><a class="rel-card" href="030.html">
+          <span class="rel-id">#030</span>
+          <span class="rel-risk" style="color:#22c55e">●</span>
+          <span class="rel-title">语言学习（英日韩等）</span>
+        </a><a class="rel-card" href="031.html">
+          <span class="rel-id">#031</span>
+          <span class="rel-risk" style="color:#f59e0b">●</span>
+          <span class="rel-title">考研与学术路径</span>
+        </a></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+</html>
